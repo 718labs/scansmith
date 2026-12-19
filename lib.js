@@ -160,25 +160,100 @@
     if (o.hidden) p += 'H:true;';
     return p + ';';
   }
-  function escVcard(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
-  function foldLine(line) {
-    // fold at 75 octets (approx by chars; continuation lines start with a space)
-    if (line.length <= 75) return line;
-    let out = '', rest = line;
-    while (rest.length > 74) { out += rest.slice(0, 74) + '\r\n '; rest = rest.slice(74); }
-    return out + rest;
+  function escVcard(s) {
+    return String(s == null ? '' : s).trim()
+      .replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,')
+      .replace(/\r\n|\r|\n/g, '\\n');
   }
+  /* Fold a content line at 75 octets (RFC 2426), counting UTF-8 bytes and
+     never splitting a multi-byte character. Continuation lines start with
+     one space, so they carry at most 74 octets of content. */
+  function foldLine(line) {
+    const enc = new TextEncoder();
+    if (enc.encode(line).length <= 75) return line;
+    const parts = [];
+    let cur = '', curBytes = 0, limit = 75;
+    for (const ch of line) {
+      const b = enc.encode(ch).length;
+      if (curBytes + b > limit) { parts.push(cur); cur = ''; curBytes = 0; limit = 74; }
+      cur += ch; curBytes += b;
+    }
+    if (cur) parts.push(cur);
+    return parts.join('\r\n ');
+  }
+  /* Split a display name into vCard N components:
+     family;given;additional;prefix;suffix. Handles common honorifics and
+     suffixes; FN keeps the name exactly as typed. */
+  function splitName(name) {
+    const clean = String(name || '').trim().replace(/\s+/g, ' ');
+    const out = { family: '', given: '', additional: '', prefix: '', suffix: '' };
+    if (!clean) return out;
+    let tokens = clean.split(' ');
+    const prefixes = ['dr', 'mr', 'mrs', 'ms', 'miss', 'prof'];
+    const suffixes = ['jr', 'sr', 'ii', 'iii', 'iv', 'phd', 'md', 'esq', 'dds'];
+    const bare = t => t.toLowerCase().replace(/\.$/, '');
+    if (tokens.length > 1 && prefixes.includes(bare(tokens[0]))) out.prefix = tokens.shift();
+    if (tokens.length > 1 && suffixes.includes(bare(tokens[tokens.length - 1])))
+      out.suffix = tokens.pop().replace(/,$/, '');
+    if (tokens.length === 1) out.given = tokens[0];
+    else if (tokens.length >= 2) {
+      out.given = tokens[0];
+      out.family = tokens[tokens.length - 1];
+      out.additional = tokens.slice(1, -1).join(' ');
+    }
+    return out;
+  }
+  /* Contact card (vCard 3.0) — the scan-to-save standard iOS and Android
+     cameras recognize. Every field is optional; empty fields are omitted.
+     Social/profile links use Apple-style grouped labels (itemN.URL +
+     itemN.X-ABLabel): iOS shows the label, Android keeps the URL. */
   function vcardPayload(o) {
+    o = o || {};
+    const has = v => String(v == null ? '' : v).trim() !== '';
     const lines = ['BEGIN:VCARD', 'VERSION:3.0'];
-    if (o.name) { lines.push('FN:' + escVcard(o.name)); lines.push('N:' + escVcard(o.name) + ';;;;'); }
-    if (o.org) lines.push('ORG:' + escVcard(o.org));
-    if (o.title) lines.push('TITLE:' + escVcard(o.title));
-    if (o.phone) lines.push('TEL;TYPE=CELL:' + escVcard(o.phone));
-    if (o.email) lines.push('EMAIL:' + escVcard(o.email));
-    if (o.url) lines.push('URL:' + escVcard(o.url));
+    if (has(o.name)) {
+      lines.push('FN:' + escVcard(o.name));
+      const n = splitName(o.name);
+      lines.push('N:' + [n.family, n.given, n.additional, n.prefix, n.suffix].map(escVcard).join(';'));
+    }
+    if (has(o.org)) lines.push('ORG:' + escVcard(o.org));
+    if (has(o.title)) lines.push('TITLE:' + escVcard(o.title));
+    if (has(o.phone)) lines.push('TEL;TYPE=CELL:' + escVcard(o.phone));
+    if (has(o.phoneWork)) lines.push('TEL;TYPE=WORK:' + escVcard(o.phoneWork));
+    if (has(o.email)) lines.push('EMAIL;TYPE=WORK:' + escVcard(o.email));
+    if (has(o.url)) lines.push('URL;TYPE=WORK:' + escVcard(o.url));
+    const socials = [];
+    if (has(o.linkedin)) socials.push({ label: 'LinkedIn', url: o.linkedin });
+    if (Array.isArray(o.socials)) o.socials.forEach(s => { if (s && has(s.url)) socials.push(s); });
+    if (has(o.socialUrl)) socials.push({ label: has(o.socialLabel) ? o.socialLabel : 'Profile', url: o.socialUrl });
+    socials.forEach((s, i) => {
+      const g = 'item' + (i + 1);
+      lines.push(g + '.URL:' + escVcard(s.url));
+      lines.push(g + '.X-ABLabel:' + escVcard(s.label || 'Profile'));
+    });
+    if ([o.street, o.city, o.state, o.zip, o.country].some(has)) {
+      // ADR components: PO box;extended;street;city;state;ZIP;country
+      lines.push('ADR;TYPE=WORK:;;' + [o.street, o.city, o.state, o.zip, o.country].map(escVcard).join(';'));
+    }
+    if (has(o.note)) lines.push('NOTE:' + escVcard(o.note));
     lines.push('END:VCARD');
     return lines.map(foldLine).join('\r\n');
   }
+  /* How dense will this payload print as a QR at business-card size?
+     Thresholds from QR byte capacity at error level M: ~415 bytes is
+     version 15 (77 modules across) — comfortable at 1.1 inches.
+     Past ~800 bytes (version 22+) small printed codes get hard to scan. */
+  function qrDensity(text) {
+    const bytes = new TextEncoder().encode(String(text || '')).length;
+    const level = bytes <= 450 ? 'ok' : bytes <= 800 ? 'dense' : 'very-dense';
+    return { bytes, chars: String(text || '').length, level };
+  }
+  /* Avery business-card sheets: 3.5" x 2" cards, 2 across, 5 down.
+     8371 (matte white) and 8871 share the same geometry. */
+  const CARD_SHEETS = {
+    '8371': { label: 'Avery 8371 / 8871 — business cards, 3.5\u2033 \u00d7 2\u2033, 10/sheet',
+      cols: 2, rows: 5, w: 3.5, h: 2, top: 0.5, left: 0.75, gapX: 0, gapY: 0 },
+  };
   function escIcs(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
   function icsDate(d) { // Date -> 20261219T150000Z
     return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
@@ -332,6 +407,7 @@
   }
 
   return { FORMATS, validate, relevantFormats, detectKind, mod10Check, sizeSvg,
-    wifiPayload, vcardPayload, eventPayload, paymentPayload, escWifi,
+    wifiPayload, vcardPayload, splitName, foldLine, qrDensity, CARD_SHEETS,
+    eventPayload, paymentPayload, escWifi,
     parseCSV, parseBulk, contrastRatio, crc32, makeZip, pngSetDpi, AVERY };
 });

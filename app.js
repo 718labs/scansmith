@@ -24,9 +24,22 @@
       ['hidden', 'Hidden network', 'checkbox', ''],
     ],
     vcard: [
-      ['name', 'Full name', 'text', 'wide'], ['org', 'Company', 'text', ''],
-      ['title', 'Job title', 'text', ''], ['phone', 'Phone', 'text', ''],
-      ['email', 'Email', 'text', ''], ['url', 'Website', 'text', 'wide'],
+      ['name', 'Full name', 'text', 'wide', 'e.g. Ada Lovelace'],
+      ['org', 'Company', 'text', '', 'e.g. Analytical Engines'],
+      ['title', 'Job title', 'text', '', 'e.g. Founder'],
+      ['phone', 'Mobile phone', 'text', '', '+1 718 555 1234'],
+      ['phoneWork', 'Work phone', 'text', '', '+1 212 555 0100'],
+      ['email', 'Email', 'text', '', 'you@company.com'],
+      ['url', 'Website', 'text', '', 'https://your-site.com'],
+      ['_addr', 'Work address (optional)', 'heading', 'wide'],
+      ['street', 'Street', 'text', 'wide', '123 Main St, Suite 4'],
+      ['city', 'City', 'text', ''], ['state', 'State', 'text', ''],
+      ['zip', 'ZIP', 'text', ''], ['country', 'Country', 'text', ''],
+      ['_links', 'Profile links (optional)', 'heading', 'wide'],
+      ['linkedin', 'LinkedIn URL', 'text', 'wide', 'https://linkedin.com/in/you'],
+      ['socialLabel', 'Other profile label', 'text', '', 'e.g. GitHub'],
+      ['socialUrl', 'Other profile URL', 'text', '', 'https://github.com/you'],
+      ['note', 'Short note (optional)', 'textarea', 'wide', 'e.g. Met at the spring conference'],
     ],
     event: [
       ['title', 'Event title', 'text', 'wide'], ['location', 'Location', 'text', 'wide'],
@@ -204,21 +217,45 @@
     contentBox.hidden = true; contentLabel.hidden = true;
     const grid = document.createElement('div');
     grid.className = 'form-grid';
-    (FIELDS[id] || []).forEach(([key, label, type, cls]) => {
+    (FIELDS[id] || []).forEach(([key, label, type, cls, placeholder]) => {
       const wrap = document.createElement('div');
       if (cls) wrap.className = cls;
-      if (type === 'checkbox') {
+      if (type === 'heading') {
+        wrap.innerHTML = '<p class="form-heading"></p>';
+        wrap.querySelector('.form-heading').textContent = label;
+      } else if (type === 'checkbox') {
         wrap.innerHTML = '<label class="checkline"><input type="checkbox" data-key="' + key + '"> ' + label + '</label>';
       } else if (type.startsWith('select:')) {
         const opts = type.slice(7).split(',').map(o =>
           '<option value="' + o + '">' + ({ WPA: 'WPA/WPA2', WEP: 'WEP', SAE: 'WPA3', nopass: 'No password', paypal: 'PayPal.Me', venmo: 'Venmo', cashapp: 'Cash App' }[o] || o) + '</option>').join('');
         wrap.innerHTML = '<label class="field-label">' + label + '</label><select data-key="' + key + '">' + opts + '</select>';
+      } else if (type === 'textarea') {
+        wrap.innerHTML = '<label class="field-label">' + label + '</label><textarea rows="2" data-key="' + key + '" autocomplete="off"></textarea>';
+        if (placeholder) wrap.querySelector('textarea').placeholder = placeholder;
       } else {
         wrap.innerHTML = '<label class="field-label">' + label + '</label><input type="' + type + '" data-key="' + key + '" autocomplete="off">';
+        if (placeholder) wrap.querySelector('input').placeholder = placeholder;
       }
       grid.appendChild(wrap);
     });
     form.appendChild(grid);
+    if (id === 'vcard') {
+      const tools = document.createElement('div');
+      tools.className = 'vcard-tools';
+      tools.innerHTML =
+        '<p class="note">Scan-to-save: iPhone and Android cameras read this card and offer to save you as a contact. ' +
+        'No app, no account, nothing uploaded.</p>' +
+        '<p class="note" id="vcardDensity" aria-live="polite"></p>' +
+        '<p class="note">There is no photo field on purpose: a photo makes the QR too dense to scan reliably at business-card size.</p>' +
+        '<div class="download-row">' +
+        '<button type="button" class="btn primary" id="printCard">Print business card</button>' +
+        '<button type="button" class="btn" id="printCardSheet">Print sheet of 10</button></div>' +
+        '<p class="note">Sheet fits Avery 8371 / 8871 business-card stock (3.5\u2033 \u00d7 2\u2033, 10 per sheet). ' +
+        'Print at <strong>100% scale</strong> — turn off \u201cfit to page\u201d. Try one sheet on plain paper first.</p>';
+      form.appendChild(tools);
+      tools.querySelector('#printCard').addEventListener('click', () => printBusinessCards(false));
+      tools.querySelector('#printCardSheet').addEventListener('click', () => printBusinessCards(true));
+    }
     if (id === 'wifi') {
       const p = document.createElement('p');
       p.className = 'warn';
@@ -245,7 +282,11 @@
     let payload = '';
     switch (state.template) {
       case 'wifi': payload = o.ssid ? L.wifiPayload(o) : ''; break;
-      case 'vcard': payload = (o.name || o.phone || o.email) ? L.vcardPayload(o) : ''; break;
+      case 'vcard':
+        state.vcardValues = o;
+        payload = (o.name || o.org || o.phone || o.phoneWork || o.email || o.url || o.linkedin || o.socialUrl)
+          ? L.vcardPayload(o) : '';
+        break;
       case 'event': payload = (o.title || o.start) ? L.eventPayload(o) : ''; break;
       case 'email': payload = o.to ? 'mailto:' + o.to + (o.subject || o.body ? '?subject=' + encodeURIComponent(o.subject || '') + '&body=' + encodeURIComponent(o.body || '') : '') : ''; break;
       case 'sms': payload = o.number ? 'sms:' + o.number + (o.message ? '?&body=' + encodeURIComponent(o.message) : '') : ''; break;
@@ -256,6 +297,104 @@
     state.content = payload;
     if (payload && state.format !== 'qrcode' && L.FORMATS[state.format].kind === '1d') state.format = 'qrcode';
     refresh();
+    if (state.template === 'vcard') {
+      const dEl = $('vcardDensity');
+      const printBtns = [$('printCard'), $('printCardSheet')].filter(Boolean);
+      printBtns.forEach(b => { b.disabled = !payload; });
+      if (dEl) {
+        if (!payload) dEl.textContent = 'Card data: 0 characters. Add your name to start.';
+        else {
+          const d = L.qrDensity(payload);
+          dEl.textContent = 'Card data: ' + d.chars + ' characters. ' + (
+            d.level === 'ok' ? 'Scans easily at business-card size.'
+            : d.level === 'dense' ? 'Getting dense — it will still scan up close, but trimming the note or a link helps.'
+            : 'Very dense for a printed card. Shorten the note and drop a link, or print the QR larger.');
+          dEl.classList.toggle('warn', d.level !== 'ok');
+        }
+      }
+    }
+  }
+
+  /* ---------- printable business card ---------- */
+  function svgWithLogo(svg) {
+    if (!state.logoData) return svg;
+    const m = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg);
+    if (!m) return svg;
+    const w = parseFloat(m[1]), sz = w * 0.2, x = (w - sz) / 2;
+    return svg.replace('</svg>',
+      '<rect x="' + (x - sz * 0.08) + '" y="' + (x - sz * 0.08) + '" width="' + sz * 1.16 +
+      '" height="' + sz * 1.16 + '" rx="' + sz * 0.12 + '" fill="#ffffff"/>' +
+      '<image x="' + x + '" y="' + x + '" width="' + sz + '" height="' + sz + '" href="' + state.logoData + '"/></svg>');
+  }
+  function businessCardEl(o, qrSvg) {
+    const card = document.createElement('div');
+    card.className = 'biz-card';
+    const text = document.createElement('div'); text.className = 'biz-text';
+    const add = (cls, value) => {
+      if (!String(value || '').trim()) return;
+      const d = document.createElement('div'); d.className = cls; d.textContent = value.trim();
+      text.appendChild(d);
+    };
+    add('biz-name', o.name);
+    add('biz-role', [o.title, o.org].filter(v => String(v || '').trim()).join(' \u00b7 '));
+    add('biz-line', o.phone);
+    add('biz-line', o.phoneWork);
+    add('biz-line', o.email);
+    add('biz-line', String(o.url || '').replace(/^https?:\/\//, ''));
+    const addr = [o.street, [o.city, o.state].filter(v => String(v || '').trim()).join(', '), o.zip]
+      .filter(v => String(v || '').trim()).join(' \u00b7 ');
+    add('biz-line', addr);
+    add('biz-line', String(o.linkedin || '').replace(/^https?:\/\/(www\.)?/, ''));
+    const qr = document.createElement('div'); qr.className = 'biz-qr';
+    qr.innerHTML = qrSvg;
+    const cap = document.createElement('div'); cap.className = 'biz-cap';
+    cap.textContent = 'Scan to save contact';
+    qr.appendChild(cap);
+    card.appendChild(text); card.appendChild(qr);
+    return card;
+  }
+  function printBusinessCards(sheet) {
+    const o = state.vcardValues || templateValues();
+    const payload = L.vcardPayload(o);
+    if (!payload || payload === 'BEGIN:VCARD\r\nVERSION:3.0\r\nEND:VCARD') {
+      toast('Add your name first.'); return;
+    }
+    let qrSvg;
+    try {
+      qrSvg = svgWithLogo(renderSVG('qrcode', payload, {
+        margin: 2, fg: $('fgColor').value, bg: '#ffffff',
+        ec: state.logoData ? 'H' : $('ecLevel').value,
+      }));
+    } catch (e) { toast('That card is too dense to print as a QR. Trim the note or a link.'); return; }
+    const area = $('printArea');
+    area.innerHTML = '';
+    if (!sheet) {
+      const wrap = document.createElement('div');
+      wrap.className = 'biz-single';
+      wrap.appendChild(businessCardEl(o, qrSvg));
+      const hint = document.createElement('p'); hint.className = 'biz-hint';
+      hint.textContent = 'Standard business-card size, 3.5\u2033 \u00d7 2\u2033. Print at 100% scale.';
+      wrap.appendChild(hint);
+      area.appendChild(wrap);
+    } else {
+      const spec = L.CARD_SHEETS['8371'];
+      const page = document.createElement('div');
+      page.className = 'label-sheet';
+      for (let i = 0; i < spec.cols * spec.rows; i++) {
+        const col = i % spec.cols, row = Math.floor(i / spec.cols);
+        const cell = document.createElement('div');
+        cell.className = 'biz-cell';
+        cell.style.left = (spec.left + col * (spec.w + spec.gapX)) + 'in';
+        cell.style.top = (spec.top + row * (spec.h + spec.gapY)) + 'in';
+        cell.style.width = spec.w + 'in';
+        cell.style.height = spec.h + 'in';
+        cell.appendChild(businessCardEl(o, qrSvg));
+        page.appendChild(cell);
+      }
+      area.appendChild(page);
+    }
+    window.print();
+    remember();
   }
 
   /* ---------- export helpers ---------- */
@@ -559,17 +698,7 @@
     });
     $('dlSvg').addEventListener('click', () => {
       if (!lastValid) return;
-      let svg = lastValid.svg;
-      if (state.logoData && state.format === 'qrcode') {
-        const m = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg);
-        if (m) {
-          const w = parseFloat(m[1]), s = w * 0.2, x = (w - s) / 2;
-          svg = svg.replace('</svg>',
-            '<rect x="' + (x - s * 0.08) + '" y="' + (x - s * 0.08) + '" width="' + s * 1.16 +
-            '" height="' + s * 1.16 + '" rx="' + s * 0.12 + '" fill="#ffffff"/>' +
-            '<image x="' + x + '" y="' + x + '" width="' + s + '" height="' + s + '" href="' + state.logoData + '"/></svg>');
-        }
-      }
+      const svg = state.format === 'qrcode' ? svgWithLogo(lastValid.svg) : lastValid.svg;
       downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), fileBase() + '.svg');
       remember(); toast('SVG downloaded.');
     });

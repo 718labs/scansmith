@@ -187,3 +187,28 @@ footer nav a{color:var(--ink2)}
   .preview-stage{min-height:240px;padding:16px}
   .tool{padding:16px}
 }
+
+/* contact card upgrade (Dec 19, 2026) */
+.form-heading{font-weight:800;font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;
+  color:var(--muted);margin:18px 0 0}
+.vcard-tools{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.vcard-tools .note{margin:6px 0}
+#vcardDensity.warn{color:var(--warn);font-weight:600}
+
+@media print{
+  .biz-single{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    height:100vh;gap:16px;font-family:sans-serif}
+  .biz-hint{font-size:9pt;color:#555;margin:0}
+  .biz-cell{position:absolute;overflow:hidden}
+  .biz-card{display:flex;align-items:center;gap:0.14in;width:3.5in;height:2in;
+    padding:0.16in 0.18in;background:#fff;color:#111827;font-family:sans-serif;
+    border:0.5pt solid #d1d5db;box-sizing:border-box}
+  .biz-cell .biz-card{border:none}
+  .biz-text{flex:1;min-width:0}
+  .biz-name{font-size:15pt;font-weight:800;line-height:1.15;letter-spacing:-.01em}
+  .biz-role{font-size:9.5pt;font-weight:600;color:#0f766e;margin:2pt 0 7pt;line-height:1.3}
+  .biz-line{font-size:8.8pt;line-height:1.45;color:#1f2937;word-break:break-word}
+  .biz-qr{flex:none;text-align:center}
+  .biz-qr svg{width:1.18in;height:1.18in;display:block}
+  .biz-cap{font-size:6.8pt;font-weight:700;color:#475569;margin-top:3pt;letter-spacing:.02em}
+}

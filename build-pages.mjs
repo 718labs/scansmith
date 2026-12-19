@@ -47,11 +47,14 @@ const PAGES = [
     guide: `<h2>The stacked barcode on IDs and passes</h2>
 <p>PDF417 carries paragraphs of data — the format behind driver licenses, boarding passes and shipping labels. It reads reliably even when scuffed, which is why transport and government IDs standardized on it.</p>
 <p>Keep the content as short as the job allows; density is the enemy of a clean scan.</p>` },
-  { slug: 'vcard-qr-code-generator', title: 'vCard QR Code Generator — Contact Card by Scan | Scansmith',
+  { slug: 'vcard-qr-code-generator', title: 'vCard QR Code Generator — Business Card by Scan | Scansmith',
     h1: 'Contact card QR generator', preset: { template: 'vcard', format: 'qrcode' },
-    guide: `<h2>Your contact card, saved by scan</h2>
-<p>Fill in your name, phone, email and company above. When someone scans the code, their phone offers to save you as a contact — no typing, no typos, no business card lost in a pocket. Put it on the back of a printed card, a badge, or an email signature.</p>
-<p>Your details are encoded in your browser and uploaded nowhere. The code itself contains the card, so it works offline and never expires.</p>` },
+    guide: `<h2>A business card people save by scanning</h2>
+<p>Fill in your name, company, phones, email, website, work address and profile links above — every field is optional. The code holds a standard vCard, the same format behind contact files. Point an iPhone or Android camera at it and the phone offers to save you as a contact, fields already filled in. No app to install, no account, nothing uploaded: your details are encoded in your browser.</p>
+<p>Print it as a standard 3.5\u2033 \u00d7 2\u2033 business card, or a sheet of ten on Avery 8371 / 8871 card stock, straight from the template above. It also works on the back of a printed card, a conference badge, a shop window, or an email signature.</p>
+<h2>Static card, honest trade-off</h2>
+<p>The card lives inside the code itself, so it works offline and never expires — and it can never be edited after printing. Change your number and you print a new card. Services that charge monthly solve that by pointing the code at a page they host, which also lets them count your scans. If your details change often, that may be worth paying for. If they do not, the standard does the job free, and nobody tracks who scanned you.</p>
+<p>Keep it lean: name, title, company, one or two phones, email and a link scan easily at card size. The template shows a live density readout as you type, and there is no photo field on purpose — a photo makes the code too dense to scan reliably when printed small.</p>` },
   { slug: 'bulk-barcode-generator', title: 'Bulk Barcode Generator — CSV to ZIP or Labels | Scansmith',
     h1: 'Bulk barcode generator', preset: { bulk: true, bulkFormat: 'code128',
       bulkSample: 'SKU-1001, Blue mug\nSKU-1002, Red mug\nSKU-1003, Green mug' },
@@ -72,7 +75,7 @@ for (const page of PAGES) {
   html = html.replace(/<h1>.*?<\/h1>/s,
     '<h1>' + page.h1 + ',<br><span class="accent">nothing uploaded.</span></h1>');
   // relative asset paths one level down
-  html = html.replace(/(href|src)="(favicon-32\.png|apple-touch-icon\.png|manifest\.webmanifest|style\.css\?v=3|bwip-bundle\.js\?v=3|lib\.js\?v=3|app\.js\?v=3)"/g, '$1="../$2"');
+  html = html.replace(/(href|src)="(favicon-32\.png|apple-touch-icon\.png|manifest\.webmanifest|style\.css\?v=\d+|bwip-bundle\.js\?v=\d+|lib\.js\?v=\d+|app\.js\?v=\d+)"/g, '$1="../$2"');
   html = html.replace('<a class="brand" href="./"', '<a class="brand" href="../"');
   const preset = { ...page.preset, base: '../', guide: page.guide };
   html = html.replace('<script>window.PRESET = window.PRESET || null;</script>',

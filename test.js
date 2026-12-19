@@ -115,4 +115,43 @@ ok(sw.includes("mode === 'navigate'"), 'sw pages network-first');
 ok(app.includes('reg.update()'), 'registration update check on load');
 ok(app.includes('controllerchange'), 'reload once when new sw takes over');
 
+
+/* contact card upgrade (Dec 19, 2026): business-card replacement */
+const full = L.vcardPayload({
+  name: 'Dr. Ada Byron Lovelace Jr.', org: 'Analytical Engines, Inc.', title: 'Founder; Chief',
+  phone: '+1 718 555 1234', phoneWork: '+1 212 555 0100', email: 'ada@example.com',
+  url: 'https://example.com', linkedin: 'https://linkedin.com/in/ada',
+  socialLabel: 'GitHub', socialUrl: 'https://github.com/ada',
+  street: '123 Main St, Suite 4', city: 'Queens', state: 'NY', zip: '11375', country: 'USA',
+  note: 'Met at the conference.\nCall after 9.',
+});
+ok(full.includes('N:Lovelace;Ada;Byron;Dr.;Jr.'), 'vcard N split with prefix/suffix');
+ok(full.includes('ORG:Analytical Engines\\, Inc.'), 'vcard org comma escaped');
+ok(full.includes('TITLE:Founder\\; Chief'), 'vcard title semicolon escaped');
+ok(full.includes('TEL;TYPE=CELL:+1 718 555 1234'), 'vcard mobile typed');
+ok(full.includes('TEL;TYPE=WORK:+1 212 555 0100'), 'vcard work phone typed');
+ok(full.includes('EMAIL;TYPE=WORK:ada@example.com'), 'vcard email typed');
+ok(full.includes('item1.URL:https://linkedin.com/in/ada') &&
+   full.includes('item1.X-ABLabel:LinkedIn'), 'vcard linkedin labeled');
+ok(full.includes('item2.X-ABLabel:GitHub'), 'vcard second profile labeled');
+ok(full.includes('ADR;TYPE=WORK:;;123 Main St\\, Suite 4;Queens;NY;11375;USA'), 'vcard ADR components');
+ok(full.includes('NOTE:Met at the conference.\\nCall after 9.'), 'vcard note newline escaped');
+ok(full.split('\r\n').every(l => new TextEncoder().encode(l).length <= 75), 'vcard lines within 75 octets');
+const sparse = L.vcardPayload({ name: 'Ada', email: '  ', street: '', note: '' });
+ok(!sparse.includes('EMAIL') && !sparse.includes('ADR') && !sparse.includes('NOTE') &&
+   !sparse.includes('TEL') && !sparse.includes('item1'), 'vcard empty fields omitted');
+ok(sparse.includes('N:;Ada;;;'), 'vcard mononym N');
+ok(L.splitName('Mary Jane Watson').family === 'Watson' &&
+   L.splitName('Mary Jane Watson').additional === 'Jane', 'splitName middle name');
+const folded = L.foldLine('NOTE:' + 'é'.repeat(60));
+ok(folded.split('\r\n').every(l => new TextEncoder().encode(l).length <= 75), 'fold counts utf8 octets');
+ok(folded.replace('\r\n ', '') === 'NOTE:' + 'é'.repeat(60), 'fold unfolds losslessly');
+ok(L.qrDensity('x'.repeat(450)).level === 'ok', 'density ok at 450');
+ok(L.qrDensity('x'.repeat(451)).level === 'dense', 'density dense past 450');
+ok(L.qrDensity('x'.repeat(801)).level === 'very-dense', 'density very dense past 800');
+ok(L.CARD_SHEETS['8371'].cols * L.CARD_SHEETS['8371'].rows === 10 &&
+   L.CARD_SHEETS['8371'].w === 3.5 && L.CARD_SHEETS['8371'].h === 2, 'avery 8371 geometry');
+ok(app.includes('printBusinessCards') && app.includes('vcardDensity'), 'app wires card print + density');
+ok(css.includes('.biz-card') && css.includes('width:3.5in'), 'print card css exact size');
+
 console.log('All ' + n + ' Scansmith checks passed.');
