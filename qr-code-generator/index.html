@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR Code Generator — Free, No Sign-Up | Scansmith</title>
+<meta name="description" content="Free QR code and barcode generator. Every code is made in your browser — nothing uploaded, no account, no email gate. QR, Code 128, EAN-13, UPC, Data Matrix, PDF417, bulk and Avery label sheets.">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAaklEQVR4nGPkFlJgoCVgoqnpoxYQA1gwhb68vY/M5RFWZGBgUDo0H03ZJW0HiBSaergWCED3AaZqTBGI6bik0MDQj4NRC0YtGLVg1IJRC0YtGBALkOtrXCIMDAx6Vw/gkkIDjKNNx+FvAQChfhW79ptcRAAAAABJRU5ErkJggg==">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACVElEQVR4nO3csU3DUBRA0QTRQQULkLSRGAGxCpOxCmKESLRkAroMQEHLNS78DUjntI7++3q5Ulxle3Vzt4HvXPz2Bfi7xEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB+lynTHnj9O4w69vdz9+Zv/6PGL08fBYj+bcarPoZmZOnG+7wp+3DC3jy/Re1i/jy/StRqxl2T6G/6ysUMb0lN8qYzN5q0FrWfZY7xwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRoex/XtbvSI6SnvD08jJt6/vfz4mYlbDVrLssdur27uFjyunD9O4w6fs5H96/OI0cfDYz2a+T0tuJnFg1spDv4j7xwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQfoEPxwyW3eDUlAAAAAASUVORK5CYII=">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0b1220">
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../" aria-label="Scansmith home">
+    <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    Scansmith
+  </a>
+  <nav class="topnav" aria-label="Sections">
+    <a href="#generator">Generator</a>
+    <a href="#bulk">Bulk &amp; labels</a>
+    <a href="#history">History</a>
+    <a href="#which">Which code?</a>
+    <a href="#pro" class="pro-link">Pro</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>QR code generator,<br><span class="accent">nothing uploaded.</span></h1>
+    <p class="lede">QR codes, barcodes, Data Matrix, PDF417 — free, instant, no account, no email gate.
+    Your Wi-Fi password and contact details never leave this device.</p>
+    <ul class="trust" aria-label="Why Scansmith">
+      <li>No sign-up</li><li>Works offline</li><li>Unlimited single codes</li><li>Bulk &amp; Avery labels</li>
+    </ul>
+  </section>
+
+  <section id="generator" class="tool" aria-label="Code generator">
+    <div class="tool-grid">
+      <div class="panel input-panel">
+        <div class="chips" role="tablist" aria-label="Content type" id="templateChips"></div>
+
+        <div id="templateForm"></div>
+
+        <label class="field-label" for="contentInput">Content</label>
+        <textarea id="contentInput" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"
+          placeholder="Paste a link, a product number, an SKU — anything"></textarea>
+        <p class="detect" id="detectLine" aria-live="polite"></p>
+
+        <details class="options" id="styleOptions">
+          <summary>Style &amp; size</summary>
+          <div class="options-grid">
+            <label>Foreground <input type="color" id="fgColor" value="#111827"></label>
+            <label>Background <input type="color" id="bgColor" value="#ffffff"></label>
+            <label>Error correction
+              <select id="ecLevel">
+                <option value="L">L — smallest</option>
+                <option value="M" selected>M — standard</option>
+                <option value="Q">Q — sturdier</option>
+                <option value="H">H — logo-safe</option>
+              </select>
+            </label>
+            <label>Margin
+              <select id="marginSel">
+                <option value="0">None</option>
+                <option value="2">Small</option>
+                <option value="4" selected>Standard</option>
+                <option value="8">Wide</option>
+              </select>
+            </label>
+            <label class="logo-label">Logo in center (QR, free)
+              <input type="file" id="logoInput" accept="image/*">
+            </label>
+            <button type="button" id="logoClear" class="btn ghost small" hidden>Remove logo</button>
+          </div>
+          <p class="warn" id="contrastWarn" hidden></p>
+        </details>
+      </div>
+
+      <div class="panel preview-panel">
+        <div class="preview-head">
+          <h2 id="previewTitle">QR Code</h2>
+          <span class="preview-use" id="previewUse"></span>
+        </div>
+        <div class="preview-stage" id="previewStage">
+          <div class="preview-code" id="previewCode" role="img" aria-label="Generated code preview"></div>
+          <img id="logoOverlay" alt="" hidden>
+          <p class="preview-empty" id="previewEmpty">Start typing — your code appears here, live.</p>
+        </div>
+        <p class="note" id="previewNote" aria-live="polite"></p>
+        <p class="error" id="previewError" role="alert" hidden></p>
+        <div class="download-row">
+          <div class="dl-group">
+            <button type="button" class="btn primary" id="dlPng">PNG</button>
+            <select id="pngSize" aria-label="PNG size">
+              <option value="512">512 px</option>
+              <option value="1024" selected>1024 px</option>
+              <option value="2048">2048 px</option>
+              <option value="300dpi">300 DPI print</option>
+            </select>
+          </div>
+          <button type="button" class="btn" id="dlSvg">SVG</button>
+          <button type="button" class="btn" id="dlPdf">PDF</button>
+          <button type="button" class="btn" id="copyImg">Copy</button>
+          <button type="button" class="btn" id="printOne">Print</button>
+        </div>
+        <p class="gs1-note" id="gs1Note" hidden>This draws a barcode for a number you already own. It does not issue product numbers — retail GTINs are licensed from <a href="https://www.gs1.org" rel="noopener">GS1</a>.</p>
+      </div>
+    </div>
+
+    <h3 class="strip-title">Same content, every format that fits</h3>
+    <p class="strip-sub">Tap a card to make it the main code. Labels say where each format is actually used.</p>
+    <div class="format-strip" id="formatStrip"></div>
+  </section>
+
+  <section id="bulk" class="section">
+    <h2>Bulk &amp; label sheets</h2>
+    <p>Paste a list or drop a CSV — one code per line, optional second column for a printed label.
+    Up to 50 codes free; Pro raises it to 5,000.</p>
+    <div class="bulk-grid">
+      <div class="panel">
+        <label class="field-label" for="bulkInput">Codes, one per line</label>
+        <textarea id="bulkInput" rows="7" spellcheck="false" placeholder="SKU-1001, Blue mug&#10;SKU-1002, Red mug&#10;https://example.com/menu, Menu"></textarea>
+        <div class="bulk-controls">
+          <label>Format <select id="bulkFormat"></select></label>
+          <label class="file-btn">Drop CSV or <input type="file" id="bulkFile" accept=".csv,text/csv,text/plain">browse</label>
+        </div>
+        <p class="note" id="bulkStatus" aria-live="polite"></p>
+        <div class="download-row">
+          <button type="button" class="btn primary" id="bulkZipPng">ZIP of PNGs</button>
+          <button type="button" class="btn" id="bulkZipSvg">ZIP of SVGs</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 class="panel-title">Print on Avery labels</h3>
+        <label class="field-label" for="averySel">Label sheet</label>
+        <select id="averySel"></select>
+        <div class="bulk-controls">
+          <label>Start at label # <input type="number" id="labelStart" min="1" value="1"></label>
+          <label>Shift ↔ mm <input type="number" id="calX" step="0.5" value="0"></label>
+          <label>Shift ↕ mm <input type="number" id="calY" step="0.5" value="0"></label>
+        </div>
+        <p class="note">Print at <strong>100% scale</strong> — turn off “fit to page”. Run one test sheet on plain paper and hold it over the label sheet against a window to check alignment, then adjust the shifts.</p>
+        <div class="download-row">
+          <button type="button" class="btn primary" id="printLabels">Print label sheet</button>
+          <button type="button" class="btn" id="printTest">Test sheet</button>
+        </div>
+      </div>
+    </div>
+    <div class="bulk-preview" id="bulkPreview" aria-label="Bulk preview"></div>
+  </section>
+
+  <section id="history" class="section">
+    <h2>Recent codes</h2>
+    <p>Kept only in this browser. Nothing is sent anywhere.</p>
+    <div id="historyList" class="history-list"></div>
+  </section>
+
+  <section id="which" class="section prose">
+    <h2>Which code do I need?</h2>
+    <div class="which-grid">
+      <article><h3>People scan it with a phone</h3><p>QR Code. Links, Wi-Fi, menus, contact cards, payments. It holds the most and every phone camera reads it.</p></article>
+      <article><h3>It goes on a retail product</h3><p>EAN-13 worldwide, UPC-A in the US and Canada, EAN-8 or UPC-E when the package is tiny. The number itself comes from GS1 — we draw it, we don't issue it.</p></article>
+      <article><h3>It's your own inventory</h3><p>Code 128. Any ASCII text, compact, every warehouse scanner reads it. Code 39 if your equipment is old.</p></article>
+      <article><h3>Space is tiny</h3><p>Data Matrix. Electronics, small parts, pharma — a lot of data in a few millimeters.</p></article>
+      <article><h3>It carries a document</h3><p>PDF417 for ID cards and boarding passes. Aztec for transport tickets.</p></article>
+      <article><h3>It's a shipping carton</h3><p>GS1-128 with Application Identifiers for SSCC, expiry and lot. ITF for plain carton numbers.</p></article>
+    </div>
+    <div id="pageGuide"></div>
+  </section>
+
+  <section id="pro" class="section pro">
+    <h2>Scansmith Pro</h2>
+    <p class="pro-price">$6/month or $49/year</p>
+    <ul>
+      <li>Bulk up to 5,000 codes with CSV column mapping</li>
+      <li>Every Avery template plus custom label sizes</li>
+      <li>Saved code library, synced across devices</li>
+      <li>Branded QR frames and logo library</li>
+    </ul>
+    <p class="note">Single codes stay free and unlimited, forever. Pro is for batches and print workflows.
+    Billing isn't live yet — the free tool above is complete without it.</p>
+  </section>
+</main>
+
+<footer>
+  <p><strong>Scansmith.</strong> Every code, generated in your browser. Nothing uploaded.</p>
+  <nav aria-label="Generators" id="footerNav"></nav>
+  <p class="fine">Barcode rendering by bwip-js (MIT). Scansmith draws barcodes for numbers you own; it does not issue GS1 product numbers.</p>
+</footer>
+
+<div id="printArea" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>window.PRESET = {"format":"qrcode","base":"../","guide":"<h2>Make a QR code in seconds</h2>\n<p>Paste a link, type text, or pick a template above — Wi-Fi, contact card, calendar event, payment link. The code updates as you type. Download PNG for screens, SVG for print and design tools, or PDF for a one-page handout. Add your logo in the center for free; error correction rises automatically so the code still scans.</p>\n<p>Static QR codes never expire and never phone home. What you encode is what scanners read, forever. Generators that charge monthly for a plain link code are selling you a redirect you do not need.</p>"};</script>
+<script src="../bwip-bundle.js?v=1"></script>
+<script src="../lib.js?v=1"></script>
+<script src="../app.js?v=1"></script>
+</body>
+</html>
