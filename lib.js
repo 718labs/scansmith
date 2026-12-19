@@ -321,7 +321,17 @@
     '22817': { label: 'Avery 22817 — round, 2″, 12/sheet',         cols: 3, rows: 4,  w: 2,     h: 2,     top: 0.625, left: 0.625, gapX: 0.25, gapY: 0.25, round: true },
   };
 
-  return { FORMATS, validate, relevantFormats, detectKind, mod10Check,
+  /* bwip bundle emits viewBox-only SVG (no width/height). Inline SVG with no
+     intrinsic size collapses to 0 in flex containers in some browsers
+     (Safari especially) — the preview box looked empty even though the code
+     was generated. Stamp explicit dimensions from the viewBox. */
+  function sizeSvg(svg) {
+    const m = /<svg viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg);
+    if (!m || /<svg[^>]*\swidth=/.test(svg)) return svg;
+    return svg.replace('<svg ', '<svg width="' + m[1] + '" height="' + m[2] + '" ');
+  }
+
+  return { FORMATS, validate, relevantFormats, detectKind, mod10Check, sizeSvg,
     wifiPayload, vcardPayload, eventPayload, paymentPayload, escWifi,
     parseCSV, parseBulk, contrastRatio, crc32, makeZip, pngSetDpi, AVERY };
 });

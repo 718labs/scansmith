@@ -74,8 +74,8 @@ textarea:focus,input:focus,select:focus{border-color:var(--accent);outline:3px s
 .preview-stage{position:relative;margin-top:14px;border:1px dashed var(--line);border-radius:var(--radius);
   background:repeating-conic-gradient(#f8fafc 0 25%,#fff 0 50%) 0 0/22px 22px;
   min-height:300px;display:flex;align-items:center;justify-content:center;padding:22px;overflow:hidden}
-.preview-code svg{max-width:min(100%,380px);height:auto;display:block}
-.preview-code{max-width:100%}
+.preview-code svg{width:min(380px,100%);height:auto;display:block}
+.preview-code{width:min(380px,100%)}
 #logoOverlay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   width:19%;max-height:19%;object-fit:contain;background:#fff;border-radius:10px;padding:4px;
   box-shadow:0 0 0 4px #fff}
@@ -107,7 +107,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--accent);outline:3px s
 .format-card .fc-name{font-weight:800}
 .format-card .fc-use{color:var(--muted);font-size:.82rem;line-height:1.35}
 .format-card .fc-code{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:74px}
-.format-card .fc-code svg{max-width:100%;max-height:84px;height:auto}
+.format-card .fc-code svg{width:100%;max-width:180px;max-height:84px;height:auto}
 .format-card .fc-note{font-size:.78rem;color:var(--accent-dark);font-weight:600}
 
 .section{margin-top:52px}
@@ -123,7 +123,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--accent);outline:3px s
 .file-btn input{position:absolute;opacity:0;width:1px;height:1px}
 .bulk-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}
 .bulk-item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
-.bulk-item svg{max-width:100%;height:auto;max-height:110px}
+.bulk-item svg{width:100%;height:auto;max-height:110px}
 .bulk-item .bi-label{font-size:.85rem;font-weight:700;margin-top:8px;word-break:break-word}
 .bulk-item .bi-value{font-size:.78rem;color:var(--muted);word-break:break-all}
 .bulk-item.bad{border-color:#fecaca;background:#fef2f2}
@@ -166,7 +166,7 @@ footer nav a{color:var(--ink2)}
   .label-sheet{position:relative;width:8.5in;height:11in;page-break-after:always}
   .label-cell{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;
     overflow:hidden;text-align:center;font-family:sans-serif}
-  .label-cell svg{max-width:88%;max-height:72%}
+  .label-cell svg{width:88%;height:auto;max-height:72%}
   .label-cell .lc-label{font-size:9pt;font-weight:700;line-height:1.2}
   .label-cell .lc-value{font-size:7.5pt;color:#333;word-break:break-all;line-height:1.15}
   .label-cell.test{border:0.5pt solid #999;border-radius:4pt}

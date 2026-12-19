@@ -72,7 +72,7 @@ for (const page of PAGES) {
   html = html.replace(/<h1>.*?<\/h1>/s,
     '<h1>' + page.h1 + ',<br><span class="accent">nothing uploaded.</span></h1>');
   // relative asset paths one level down
-  html = html.replace(/(href|src)="(favicon-32\.png|apple-touch-icon\.png|manifest\.webmanifest|style\.css\?v=1|bwip-bundle\.js\?v=1|lib\.js\?v=1|app\.js\?v=1)"/g, '$1="../$2"');
+  html = html.replace(/(href|src)="(favicon-32\.png|apple-touch-icon\.png|manifest\.webmanifest|style\.css\?v=2|bwip-bundle\.js\?v=2|lib\.js\?v=2|app\.js\?v=2)"/g, '$1="../$2"');
   html = html.replace('<a class="brand" href="./"', '<a class="brand" href="../"');
   const preset = { ...page.preset, base: '../', guide: page.guide };
   html = html.replace('<script>window.PRESET = window.PRESET || null;</script>',

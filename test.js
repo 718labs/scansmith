@@ -2,7 +2,9 @@
 'use strict';
 const assert = require('assert');
 const L = require('./lib.js');
-const bwip = require('/tmp/scansmith-build/node_modules/bwip-js');
+global.window = global;
+require('./bwip-bundle.js'); // the exact bundle shipped to browsers
+const bwip = window.Bwip;
 
 let n = 0;
 const ok = (cond, msg) => { assert(cond, msg); n++; };
@@ -75,8 +77,23 @@ const samples = {
   isbn: '978-3-16-148410-0',
 };
 for (const [bcid, text] of Object.entries(samples)) {
-  const svg = bwip.toSVG({ bcid, text, includetext: true });
+  const v = L.validate(bcid, text);
+  ok(v.ok, 'validate sample ' + bcid);
+  const svg = bwip.toSVG({ bcid: v.renderAs || bcid, text: v.renderText || v.text, includetext: true });
   ok(svg.startsWith('<svg') && svg.length > 200, 'render ' + bcid);
+  /* Regression (Dec 19, 2026): bundle SVG is viewBox-only; without explicit
+     width/height it collapses invisibly in flex containers (Safari).
+     Every code the app shows must carry explicit dimensions. */
+  const sized = L.sizeSvg(svg);
+  const m = /<svg width="([\d.]+)" height="([\d.]+)"/.exec(sized);
+  ok(m && parseFloat(m[1]) > 0 && parseFloat(m[2]) > 0, 'explicit svg size ' + bcid);
 }
+ok(L.sizeSvg('<svg viewBox="0 0 10 20"></svg>') === '<svg width="10" height="20" viewBox="0 0 10 20"></svg>', 'sizeSvg stamps viewBox dims');
+/* app must route renders through sizeSvg, CSS must not rely on intrinsic size */
+const fs = require('fs');
+ok(fs.readFileSync(__dirname + '/app.js', 'utf8').includes('L.sizeSvg(window.Bwip.toSVG'), 'app sizes rendered svg');
+const css = fs.readFileSync(__dirname + '/style.css', 'utf8');
+ok(/\.preview-code svg\{width:/.test(css), 'preview svg explicit css width');
+ok(/\.format-card \.fc-code svg\{width:/.test(css), 'strip svg explicit css width');
 
 console.log('All ' + n + ' Scansmith checks passed.');

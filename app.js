@@ -69,7 +69,7 @@
     return o;
   }
   function renderSVG(format, text, opts) {
-    return window.Bwip.toSVG(bwipOptions(format, text, opts));
+    return L.sizeSvg(window.Bwip.toSVG(bwipOptions(format, text, opts)));
   }
   function renderValidated(format, v, opts) {
     return renderSVG(v.renderAs || format, v.renderText || v.text, opts);
