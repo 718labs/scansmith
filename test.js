@@ -96,4 +96,23 @@ const css = fs.readFileSync(__dirname + '/style.css', 'utf8');
 ok(/\.preview-code svg\{width:/.test(css), 'preview svg explicit css width');
 ok(/\.format-card \.fc-code svg\{width:/.test(css), 'strip svg explicit css width');
 
+/* UX clarity (Dec 19, 2026): first visit must never show a dead box */
+const html = fs.readFileSync(__dirname + '/index.html', 'utf8');
+const app = fs.readFileSync(__dirname + '/app.js', 'utf8');
+ok(html.includes('What are you making?'), 'chips labeled');
+ok(html.includes('data-example="wifi"'), 'one-tap examples present');
+ok(html.includes('Download your code'), 'download section labeled');
+ok(app.includes('showingExample'), 'prefilled example is labeled as example');
+ok(app.includes("state.template === 'text'"), 'seo text pages prefill example too');
+ok(!html.includes('repeating-conic-gradient'), 'no checkerboard preview bg');
+
+// Update forcing: returning visitors must not stay on a stale cache.
+const sw = fs.readFileSync(__dirname + '/sw.js', 'utf8');
+ok(sw.includes('skipWaiting'), 'sw skipWaiting');
+ok(sw.includes('clients.claim'), 'sw clients.claim');
+ok(sw.includes('caches.delete'), 'sw deletes old caches');
+ok(sw.includes("mode === 'navigate'"), 'sw pages network-first');
+ok(app.includes('reg.update()'), 'registration update check on load');
+ok(app.includes('controllerchange'), 'reload once when new sw takes over');
+
 console.log('All ' + n + ' Scansmith checks passed.');

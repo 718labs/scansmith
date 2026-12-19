@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACVElEQVR4nO3csU3DUBRA0QTRQQULkLSRGAGxCpOxCmKESLRkAroMQEHLNS78DUjntI7++3q5Ulxle3Vzt4HvXPz2Bfi7xEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB+lynTHnj9O4w69vdz9+Zv/6PGL08fBYj+bcarPoZmZOnG+7wp+3DC3jy/Re1i/jy/StRqxl2T6G/6ysUMb0lN8qYzN5q0FrWfZY7xwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRoex/XtbvSI6SnvD08jJt6/vfz4mYlbDVrLssdur27uFjyunD9O4w6fs5H96/OI0cfDYz2a+T0tuJnFg1spDv4j7xwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQfoEPxwyW3eDUlAAAAAASUVORK5CYII=">
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#0b1220">
-<link rel="stylesheet" href="../style.css?v=2">
+<link rel="stylesheet" href="../style.css?v=3">
 </head>
 <body>
 <header class="topbar">
@@ -39,14 +39,21 @@
   <section id="generator" class="tool" aria-label="Code generator">
     <div class="tool-grid">
       <div class="panel input-panel">
+        <p class="chips-label" id="chipsLabel">What are you making?</p>
         <div class="chips" role="tablist" aria-label="Content type" id="templateChips"></div>
 
         <div id="templateForm"></div>
 
-        <label class="field-label" for="contentInput">Content</label>
+        <label class="field-label" for="contentInput">Your link, text, or number</label>
         <textarea id="contentInput" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"
-          placeholder="Paste a link, a product number, an SKU — anything"></textarea>
+          placeholder="e.g. https://your-site.com, or a product number"></textarea>
         <p class="detect" id="detectLine" aria-live="polite"></p>
+        <div class="examples" id="examples">
+          <span>Try an example:</span>
+          <button type="button" class="example-btn" data-example="link">Link</button>
+          <button type="button" class="example-btn" data-example="wifi">Wi-Fi</button>
+          <button type="button" class="example-btn" data-example="product">Product number</button>
+        </div>
 
         <details class="options" id="styleOptions">
           <summary>Style &amp; size</summary>
@@ -86,13 +93,15 @@
         <div class="preview-stage" id="previewStage">
           <div class="preview-code" id="previewCode" role="img" aria-label="Generated code preview"></div>
           <img id="logoOverlay" alt="" hidden>
-          <p class="preview-empty" id="previewEmpty">Start typing — your code appears here, live.</p>
+          <p class="preview-empty" id="previewEmpty"><strong>Your code will appear here.</strong><br>Type on the left — it updates live, no button to press.<br>Or tap an example to see how it works.</p>
         </div>
         <p class="note" id="previewNote" aria-live="polite"></p>
         <p class="error" id="previewError" role="alert" hidden></p>
+        <h3 class="download-title">Download your code</h3>
+        <p class="download-hint" id="downloadHint"></p>
         <div class="download-row">
           <div class="dl-group">
-            <button type="button" class="btn primary" id="dlPng">PNG</button>
+            <button type="button" class="btn primary" id="dlPng" title="Best for screens, docs, and sharing">PNG</button>
             <select id="pngSize" aria-label="PNG size">
               <option value="512">512 px</option>
               <option value="1024" selected>1024 px</option>
@@ -100,9 +109,9 @@
               <option value="300dpi">300 DPI print</option>
             </select>
           </div>
-          <button type="button" class="btn" id="dlSvg">SVG</button>
-          <button type="button" class="btn" id="dlPdf">PDF</button>
-          <button type="button" class="btn" id="copyImg">Copy</button>
+          <button type="button" class="btn" id="dlSvg" title="Best for print and design tools — scales to any size">SVG</button>
+          <button type="button" class="btn" id="dlPdf" title="One-page PDF, ready to print or email">PDF</button>
+          <button type="button" class="btn" id="copyImg" title="Copy the image to paste anywhere">Copy image</button>
           <button type="button" class="btn" id="printOne">Print</button>
         </div>
         <p class="gs1-note" id="gs1Note" hidden>This draws a barcode for a number you already own. It does not issue product numbers — retail GTINs are licensed from <a href="https://www.gs1.org" rel="noopener">GS1</a>.</p>
@@ -194,8 +203,8 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>window.PRESET = {"template":"wifi","format":"qrcode","base":"../","guide":"<h2>Guests scan, guests are online</h2>\n<p>Enter your network name and password above, print the code, and put it where guests can see it — fridge, entryway, table tent. Phone cameras recognize Wi-Fi codes and offer to join; nobody types a 16-character password on a TV remote keyboard again.</p>\n<p>Two things worth knowing. Anyone who scans the code can read the password, so a separate guest network is safer than your main one. And the password is encoded on this device only — Scansmith generates the code in your browser and uploads nothing, which matters more for this code than any other.</p>"};</script>
-<script src="../bwip-bundle.js?v=2"></script>
-<script src="../lib.js?v=2"></script>
-<script src="../app.js?v=2"></script>
+<script src="../bwip-bundle.js?v=3"></script>
+<script src="../lib.js?v=3"></script>
+<script src="../app.js?v=3"></script>
 </body>
 </html>

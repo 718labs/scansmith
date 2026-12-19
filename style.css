@@ -42,6 +42,7 @@ main{max-width:1120px;margin:0 auto;padding:0 20px 64px}
 .preview-panel{position:sticky;top:76px;align-self:start}
 @media(max-width:860px){.preview-panel{position:static;order:-1}}
 
+.chips-label{font-weight:700;font-size:.9rem;margin:0 0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .chip{border:1px solid var(--line);background:#fff;color:var(--ink2);font:inherit;font-weight:600;
   font-size:.9rem;padding:8px 14px;border-radius:999px;cursor:pointer}
@@ -72,7 +73,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--accent);outline:3px s
 .preview-head h2{margin:0;font-size:1.3rem;letter-spacing:-.02em}
 .preview-use{color:var(--muted);font-size:.92rem}
 .preview-stage{position:relative;margin-top:14px;border:1px dashed var(--line);border-radius:var(--radius);
-  background:repeating-conic-gradient(#f8fafc 0 25%,#fff 0 50%) 0 0/22px 22px;
+  background:#fff;
   min-height:300px;display:flex;align-items:center;justify-content:center;padding:22px;overflow:hidden}
 .preview-code svg{width:min(380px,100%);height:auto;display:block}
 .preview-code{width:min(380px,100%)}
@@ -172,3 +173,17 @@ footer nav a{color:var(--ink2)}
   .label-cell.test{border:0.5pt solid #999;border-radius:4pt}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.examples{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:.9rem;color:var(--muted);font-weight:600}
+.example-btn{font:inherit;font-weight:700;font-size:.88rem;color:var(--accent-dark);background:var(--accent-soft);border:1px solid transparent;border-radius:999px;padding:6px 13px;cursor:pointer}
+.example-btn:hover{border-color:var(--accent)}
+.download-title{margin:18px 0 2px;font-size:1rem}
+.download-hint{color:var(--muted);font-size:.9rem;margin:0;min-height:1.3em}
+.fc-selected{font-size:.75rem;font-weight:800;color:var(--accent-dark);text-transform:uppercase;letter-spacing:.04em}
+.preview-empty strong{color:var(--ink2);font-size:1.02rem}
+@media(max-width:640px){
+  .hero{padding:26px 0 18px}
+  .lede{font-size:1.02rem}
+  .preview-stage{min-height:240px;padding:16px}
+  .tool{padding:16px}
+}

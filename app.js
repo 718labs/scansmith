@@ -128,11 +128,17 @@
     }
     const kind = L.detectKind(content);
     const kindText = { url: 'Looks like a link — QR is the right call.', number: 'Looks like a product or inventory number — retail formats are first below.', gs1: 'GS1 data detected.', wifi: 'Wi-Fi payload detected.', vcard: 'Contact card detected.', text: '', empty: '' }[kind];
-    $('detectLine').textContent = state.template === 'text' ? kindText : '';
+    $('detectLine').textContent = state.showingExample && state.template === 'text'
+      ? 'This is an example code. Replace the text with yours and it updates live.'
+      : (state.template === 'text' ? kindText : '');
     checkContrast();
   }
   function setDownloads(on) {
     ['dlPng', 'dlSvg', 'dlPdf', 'copyImg', 'printOne'].forEach(id => { $(id).disabled = !on; });
+    const hint = $('downloadHint');
+    if (hint) hint.textContent = on
+      ? 'PNG for screens and sharing · SVG for print · PDF for a one-page handout.'
+      : 'Add content first — downloads turn on when a code is showing above.';
   }
   function checkContrast() {
     const ratio = L.contrastRatio($('fgColor').value, $('bgColor').value);
@@ -159,7 +165,7 @@
       card.type = 'button';
       card.className = 'format-card' + (f === state.format ? ' active' : '');
       card.setAttribute('aria-pressed', f === state.format ? 'true' : 'false');
-      card.innerHTML = '<span class="fc-name"></span><span class="fc-use"></span>' +
+      card.innerHTML = '<span class="fc-name"></span>' + (f === state.format ? '<span class="fc-selected">Showing above</span>' : '') + '<span class="fc-use"></span>' +
         '<span class="fc-code"></span>' + (v.note ? '<span class="fc-note"></span>' : '');
       card.querySelector('.fc-name').textContent = L.FORMATS[f].name;
       card.querySelector('.fc-use').textContent = L.FORMATS[f].use;
@@ -519,7 +525,7 @@
       avery.appendChild(o);
     });
 
-    $('contentInput').addEventListener('input', e => { state.content = e.target.value; refresh(); });
+    $('contentInput').addEventListener('input', e => { state.content = e.target.value; state.showingExample = false; refresh(); });
     ['fgColor', 'bgColor', 'ecLevel', 'marginSel'].forEach(id =>
       $(id).addEventListener('input', refresh));
     $('logoInput').addEventListener('change', e => {
@@ -635,15 +641,53 @@
         if (preset.bulkSample) { $('bulkInput').value = preset.bulkSample; bulkParse(); }
       }
     }
-    if (!state.content && !preset) {
+    if (!state.content && state.template === 'text') {
+      // Prefill an example so the preview never looks dead on load.
+      // It is labeled as an example in the detect line until replaced.
       $('contentInput').value = 'https://example.com';
       state.content = 'https://example.com';
+      state.showingExample = true;
     }
+    document.querySelectorAll('[data-example]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const kind = btn.dataset.example;
+        if (kind === 'wifi') {
+          setTemplate('wifi');
+          const ssid = document.querySelector('[data-key="ssid"]');
+          const pw = document.querySelector('[data-key="password"]');
+          if (ssid) ssid.value = 'CafeGuest';
+          if (pw) pw.value = 'coffee123';
+          updateFromTemplate();
+          toast('Example Wi-Fi code — replace with your network name and password.');
+          return;
+        }
+        setTemplate('text');
+        const value = kind === 'product' ? '590123412345' : 'https://example.com/menu';
+        $('contentInput').value = value;
+        state.content = value;
+        state.format = kind === 'product' ? 'ean13' : 'qrcode';
+        state.showingExample = true;
+        refresh();
+        toast('Example loaded — replace it with your own.');
+      });
+    });
     renderHistory();
     refresh();
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register((window.PRESET && window.PRESET.base ? window.PRESET.base : './') + 'sw.js').catch(() => {});
+      const hadController = !!navigator.serviceWorker.controller;
+      let reloadedForUpdate = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        // A new service worker took over: reload once so the page and its
+        // assets match, instead of running a stale mix. Guarded so a
+        // first-ever install (no prior controller) never reloads.
+        if (!hadController || reloadedForUpdate) return;
+        reloadedForUpdate = true;
+        location.reload();
+      });
+      navigator.serviceWorker.register((window.PRESET && window.PRESET.base ? window.PRESET.base : './') + 'sw.js')
+        .then(reg => reg.update())
+        .catch(() => {});
     }
   }
   document.addEventListener('DOMContentLoaded', init);
